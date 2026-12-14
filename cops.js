@@ -50,6 +50,8 @@ const state = {
   joy: { active: false, bx: 0, by: 0, x: 0, y: 0 },
   pointer: { down: false, sx: 0, sy: 0, moved: false },
   popups: [],
+  sprite: null,
+  spriteReady: false,
   best: 0,
   overAt: 0,
 };
@@ -173,6 +175,33 @@ function shadow(x, y, rx, ry) {
 // принтом, серые джоггеры, тёмные «шторки», сигарета в углу рта. Стоит — большой палец вверх.
 function drawBazhen(x, y, face, run, scale, idle) {
   const s = scale || 1;
+
+  // Фото-спрайт (вырезка с фото) — приоритетный вариант
+  if (state.spriteReady) {
+    const img = state.sprite;
+    const hgt = 132 * s;
+    const wid = hgt * (img.width / img.height);
+    const bob = idle ? Math.sin(state.sim.time * 2.2) * 1.5 : Math.abs(Math.sin(run)) * 3;
+    const squash = idle ? 1 + Math.sin(state.sim.time * 2.2) * 0.012 : 1;
+
+    // тень: мягкая полутень + тёмное контактное пятно под коленями
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+    ctx.ellipse(x, y + 2, wid * 0.46, 10 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
+    ctx.ellipse(x, y, wid * 0.30, 5 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y - bob);
+    ctx.scale(face * s, squash * s);
+    ctx.drawImage(img, -wid / 2, -hgt, wid, hgt);
+    ctx.restore();
+    return;
+  }
+
   const swing = Math.sin(run) * 0.5;
   const bob = idle ? 0 : Math.abs(Math.sin(run)) * 3;
 
@@ -664,7 +693,14 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+function loadSprite() {
+  const img = new Image();
+  img.onload = function () { state.sprite = img; state.spriteReady = true; };
+  img.src = 'assets/bazhen-photo.png';
+}
+
 loadBest();
+loadSprite();
 resize();
 reset();
 requestAnimationFrame(frame);
