@@ -25,7 +25,7 @@ body {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  bottom: calc(58px + env(safe-area-inset-bottom));
   margin: 0;
   padding: 0 16px;
   text-align: center;
@@ -35,6 +35,68 @@ body {
   transition: opacity .25s;
 }
 #hint.off { opacity: 0; }
+/* Кнопка «назад в меню» поверх игры */
+.back {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  right: 14px;
+  z-index: 5;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: rgba(230, 237, 243, 0.6);
+  text-decoration: none;
+  border-radius: 14px;
+  background: rgba(13, 15, 20, 0.55);
+  -webkit-tap-highlight-color: transparent;
+}
+.back:active { color: #e6edf3; }
+/* Меню выбора игры */
+body.menu-page {
+  overflow: auto;
+  touch-action: auto;
+  overscroll-behavior: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px);
+}
+#menu {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+#menu h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  color: #e6edf3;
+  letter-spacing: 0.2px;
+}
+#menu .sub {
+  margin: -6px 0 10px;
+  font-size: 14px;
+  color: rgba(230, 237, 243, 0.55);
+}
+#menu .card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: #141a24;
+  border: 1px solid rgba(230, 237, 243, 0.12);
+  text-decoration: none;
+  color: inherit;
+  transition: transform .12s, border-color .12s;
+}
+#menu .card:active { transform: scale(0.98); border-color: #58a6ff; }
+#menu .card-title { font-size: 20px; font-weight: 700; color: #e6edf3; }
+#menu .card-sub { font-size: 13px; color: rgba(230, 237, 243, 0.55); }
 /* Зонд safe-area: из JS читаем padding-top/bottom, чтобы HUD не лез под вырез */
 #safe-probe {
   position: fixed;

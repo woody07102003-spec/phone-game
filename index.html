@@ -14,11 +14,20 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
-<canvas id="game"></canvas>
-<p id="hint">Свайп вверх — мяч полетит в кольцо</p>
-<div id="safe-probe" aria-hidden="true"></div>
-<script src="physics.js"></script>
-<script src="game.js"></script>
+<body class="menu-page">
+<main id="menu">
+  <h1>Phone game</h1>
+  <p class="sub">выбери игру</p>
+
+  <a class="card" href="bball.html">
+    <span class="card-title">Баскетбол</span>
+    <span class="card-sub">свайп: забрось мяч в кольцо</span>
+  </a>
+
+  <a class="card" href="arena.html">
+    <span class="card-title">Арена</span>
+    <span class="card-sub">бегай и выживай — враги становятся злее</span>
+  </a>
+</main>
 </body>
 </html>
