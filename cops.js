@@ -22,9 +22,9 @@ const PAL = {
   // прокурор Бажен — по фото
   skin: '#e2b698',
   skinSh: '#c79a7c',
-  hair: '#1d1918',
-  jacket: '#7a6a58',
-  jacketSh: '#5e5145',
+  hair: '#17130f',
+  jacket: '#8b7a67',
+  jacketSh: '#6a5d4e',
   tee: '#ece8e0',
   teePrint: '#c63b3b',
   pants: '#9c9c98',
@@ -33,6 +33,8 @@ const PAL = {
   cigFilter: '#c86a38',
   // мент
   copBlue: '#2f4b7c',
+  copTie: '#0d1017',
+  copCollar: '#eef1f5',
   copBlueDark: '#22375c',
   copCap: '#1d3152',
   copBadge: '#e3c64a',
@@ -157,238 +159,256 @@ function ellipse(x, y, rx, ry, rot) {
   ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
 }
 
-// ── Прокурор Бажен ───────────────────────────────────────────────────
-// (x, y) — точка под ногами; face: 1 вправо, -1 влево; run: фаза бега
-function drawBazhen(x, y, face, run, scale) {
-  const s = scale || 1;
-  const swing = Math.sin(run) * 0.55;
-  const bob = Math.abs(Math.sin(run)) * 3;
+// ── Стиль: плоские вырезки БЕЗ обводки, как в Южном Парке ────────────
+function flat(color) { ctx.fillStyle = color; ctx.fill(); }
 
-  // тень-подставка под ногами
+function shadow(x, y, rx, ry) {
   ctx.beginPath();
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
-  ctx.ellipse(x, y + 4, 24 * s, 8 * s, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+  ctx.ellipse(x, y + 3, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
+}
+
+// Прокурор Бажен — по фото: расстёгнутый серо-коричневый бомбер, белая футболка с красным
+// принтом, серые джоггеры, тёмные «шторки», сигарета в углу рта. Стоит — большой палец вверх.
+function drawBazhen(x, y, face, run, scale, idle) {
+  const s = scale || 1;
+  const swing = Math.sin(run) * 0.5;
+  const bob = idle ? 0 : Math.abs(Math.sin(run)) * 3;
+
+  shadow(x, y, 27 * s, 8 * s);
 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(face * s, s);
   ctx.translate(0, -bob);
 
-  // ноги (серые штаны) — вращаются вокруг бедра
+  // ── ноги: серые джоггеры с просветом между штанинами ──
   ctx.save();
-  ctx.translate(-10, -40);
+  ctx.translate(-17, -44);
   ctx.rotate(swing);
-  rr(0, -2, 14, 44, 6);
-  shape(PAL.pants);
-  rr(-2, 34, 18, 10, 4);            // ботинок
-  shape(PAL.shoe);
+  rr(0, -2, 14, 46, 7); flat(PAL.pants);
+  rr(-1, 36, 18, 11, 5); flat(PAL.shoe);
   ctx.restore();
 
   ctx.save();
-  ctx.translate(10, -40);
+  ctx.translate(17, -44);
   ctx.rotate(-swing);
-  rr(-14, -2, 14, 44, 6);
-  shape(PAL.pants);
-  rr(-18, 34, 18, 10, 4);
-  shape(PAL.shoe);
+  rr(-14, -2, 14, 46, 7); flat(PAL.pants);
+  rr(-17, 36, 18, 11, 5); flat(PAL.shoe);
   ctx.restore();
 
-  // корпус: бомбер
-  rr(-22, -92, 44, 56, 14);
-  shape(PAL.jacket);
-  // белая футболка с красным принтом
-  rr(-8, -90, 16, 40, 5);
-  shape(PAL.tee, 1.5);
-  ctx.fillStyle = PAL.teePrint;
-  ctx.beginPath();
-  ctx.moveTo(-6, -80); ctx.lineTo(6, -80); ctx.lineTo(0, -70); ctx.closePath();
-  ctx.fill();
-  // молния-полоса и воротник-резинка
-  ctx.strokeStyle = PAL.jacketSh;
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(-9, -90); ctx.lineTo(-9, -40); ctx.moveTo(9, -90); ctx.lineTo(9, -40); ctx.stroke();
-  rr(-22, -94, 44, 10, 5);
-  shape(PAL.jacketSh, 1.5);
+  // ── белая футболка с красным принтом (под расстёгнутой курткой) ──
+  rr(-14, -97, 28, 48, 5); flat(PAL.tee);
+  ellipse(0, -98, 9, 6); flat(PAL.skin);              // шея в вырезе
+  rr(-9, -86, 18, 20, 4); flat(PAL.teePrint);         // красный принт
+  rr(-5, -80, 10, 3, 1.5); flat(PAL.tee);
+  rr(-5, -73, 10, 3, 1.5); flat(PAL.tee);
 
-  // руки-рукава (вращаются в противофазе ногам)
+  // ── полы расстёгнутого бомбера ──
+  rr(-27, -96, 15, 58, 9); flat(PAL.jacket);
+  rr(12, -96, 15, 58, 9); flat(PAL.jacket);
+  // воротник-резинка (две половинки, стык на груди)
+  rr(-27, -100, 21, 12, 6); flat(PAL.jacketSh);
+  rr(6, -100, 21, 12, 6); flat(PAL.jacketSh);
+  // манжеты-планки по краю борта
+  ctx.fillStyle = PAL.jacketSh;
+  ctx.fillRect(-14, -94, 2.5, 52);
+  ctx.fillRect(11.5, -94, 2.5, 52);
+
+  // ── левая рука (опущена) ──
   ctx.save();
-  ctx.translate(-20, -84);
-  ctx.rotate(-swing * 0.9);
-  rr(-10, 0, 13, 34, 6);
-  shape(PAL.jacket);
-  ellipse(-4, 36, 7, 7); shape(PAL.skin, 1.6);   // кисть
+  ctx.translate(-25, -86);
+  ctx.rotate(swing * 0.7 + 0.12);
+  rr(-8, 0, 14, 32, 7); flat(PAL.jacket);
+  rr(-8, 24, 14, 8, 4); flat(PAL.jacketSh);
+  ellipse(-1, 35, 7.5, 7.5); flat(PAL.skin);
   ctx.restore();
 
-  ctx.save();
-  ctx.translate(20, -84);
-  ctx.rotate(swing * 0.9);
-  rr(-3, 0, 13, 34, 6);
-  shape(PAL.jacket);
-  ellipse(4, 36, 7, 7); shape(PAL.skin, 1.6);
-  ctx.restore();
+  // ── правая рука при беге ──
+  if (!idle) {
+    ctx.save();
+    ctx.translate(25, -86);
+    ctx.rotate(-swing * 0.7 - 0.12);
+    rr(-6, 0, 14, 32, 7); flat(PAL.jacket);
+    rr(-6, 24, 14, 8, 4); flat(PAL.jacketSh);
+    ellipse(1, 35, 7.5, 7.5); flat(PAL.skin);
+    ctx.restore();
+  }
 
-  // голова: большая круглая, как в Южном Парке
-  ellipse(0, -118, 22, 21); shape(PAL.skin, 2);
-  // ухо
-  ellipse(-21, -116, 5, 6); shape(PAL.skin, 1.5);
+  // ── голова ──
+  ellipse(0, -118, 26, 24); flat(PAL.skin);
 
-  // волосы «шторки»: две большие пряди + затылок
+  // волосы «шторки»: шапка + две пряди на висках + чёлки
+  ellipse(0, -138, 27, 11); flat(PAL.hair);
+  ellipse(-22, -122, 4.5, 9); flat(PAL.hair);
+  ellipse(22, -122, 4.5, 9); flat(PAL.hair);
   ctx.beginPath();
-  ctx.moveTo(-23, -124);
-  ctx.quadraticCurveTo(-25, -147, -4, -146);
-  ctx.quadraticCurveTo(-6, -138, -10, -133);
-  ctx.quadraticCurveTo(-18, -131, -21, -122);
-  ctx.closePath();
-  shape(PAL.hair, 1.8);
-
+  ctx.moveTo(-2, -134); ctx.quadraticCurveTo(-14, -136, -19, -125);
+  ctx.quadraticCurveTo(-9, -131, -2, -134); ctx.closePath(); flat(PAL.hair);
   ctx.beginPath();
-  ctx.moveTo(23, -124);
-  ctx.quadraticCurveTo(25, -147, 4, -146);
-  ctx.quadraticCurveTo(6, -138, 10, -133);
-  ctx.quadraticCurveTo(18, -131, 21, -122);
-  ctx.closePath();
-  shape(PAL.hair, 1.8);
+  ctx.moveTo(2, -134); ctx.quadraticCurveTo(14, -136, 19, -125);
+  ctx.quadraticCurveTo(9, -131, 2, -134); ctx.closePath(); flat(PAL.hair);
 
-  // брови, глаза, ухмылка
-  ctx.strokeStyle = PAL.hair;
+  // глаза
+  ellipse(-9, -113, 8.8, 9.6); flat('#ffffff');
+  ellipse(9, -113, 8.8, 9.6); flat('#ffffff');
+  ctx.beginPath(); ctx.fillStyle = '#1a1412';
+  ctx.arc(-8, -112, 2.5, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.arc(10, -112, 2.5, 0, 6.28); ctx.fill();
+
+  // брови
+  ctx.save(); ctx.translate(-10, -125); ctx.rotate(-0.12); rr(-8, -2.5, 16, 5, 2.5); flat(PAL.hair); ctx.restore();
+  ctx.save(); ctx.translate(10, -125); ctx.rotate(0.05); rr(-8, -2.5, 16, 5, 2.5); flat(PAL.hair); ctx.restore();
+
+  // ухмылка
+  ctx.beginPath();
+  ctx.strokeStyle = '#1a1412';
   ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(-13, -126); ctx.lineTo(-4, -125);
-  ctx.moveTo(4, -125); ctx.lineTo(13, -126);
+  ctx.lineCap = 'round';
+  ctx.moveTo(-4, -99);
+  ctx.quadraticCurveTo(3, -94, 10, -99);
   ctx.stroke();
 
-  ellipse(-8, -119, 4.2, 4.6); shape('#ffffff', 1.5);
-  ellipse(8, -119, 4.2, 4.6); shape('#ffffff', 1.5);
-  ctx.fillStyle = '#261812';
-  ctx.beginPath(); ctx.arc(-7, -118, 2, 0, 6.28); ctx.fill();
-  ctx.beginPath(); ctx.arc(9, -118, 2, 0, 6.28); ctx.fill();
-
-  ctx.strokeStyle = PAL.outline;
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  ctx.moveTo(-7, -109);
-  ctx.quadraticCurveTo(0, -103, 8, -108);
-  ctx.stroke();
-
-  // сигарета в углу рта: белая папироса + оранжевый фильтр
+  // ── сигарета: торчит из угла рта влево-вниз, белая с оранжевым фильтром ──
   ctx.save();
-  ctx.translate(-10, -107);
-  ctx.rotate(0.35);
-  rr(0, -2.5, 17, 5, 2); shape(PAL.cig, 1.2);
-  rr(16, -3, 8, 6, 2); shape(PAL.cigFilter, 1.2);
+  ctx.translate(-16, -101);
+  ctx.rotate(Math.PI - 0.22);          // направление влево-вниз
+  rr(0, -3.5, 9, 7, 3); flat(PAL.cigFilter);       // фильтр у рта
+  rr(7, -3, 26, 6, 3); flat(PAL.cig);              // белая папироса
+  rr(29, -4, 6, 8, 3); flat('#b23122');            // тлеющий кончик
   ctx.restore();
+
+  // ── большой палец вверх поверх всего (в покое) ──
+  if (idle) {
+    ctx.save();
+    ctx.translate(34, -86);
+    ctx.rotate(0.35);
+    // рукав поднят вверх
+    rr(-10, -26, 20, 28, 9); flat(PAL.jacket);
+    rr(-10, -27, 20, 7, 4); flat(PAL.jacketSh);         // манжета
+    // кулак — темнее, чтобы большой палец читался отдельно
+    rr(-13, -44, 26, 20, 8); flat(PAL.skinSh);
+    // костяшки
+    ctx.fillStyle = PAL.skin;
+    rr(-9, -42, 6, 5, 2); flat(PAL.skin);
+    rr(1, -42, 6, 5, 2); flat(PAL.skin);
+    // большой палец: светлый, торчит вверх
+    rr(-10, -68, 11, 26, 5.5); flat(PAL.skin);
+    ctx.restore();
+  }
 
   ctx.restore();
 }
 
-// ── Мент ─────────────────────────────────────────────────────────────
-function drawCop(x, y, face, run, scale) {
+// ── Мент: тёмно-синяя рубашка с короткими рукавами, чёрный галстук,
+//     фуражка с золотой кокардой, ремень с бляхой и кобурой, усы ──
+// look: 0 — без усов, 1 — тёмные усы, 2 — седые усы
+function drawCop(x, y, face, run, scale, look) {
   const s = scale || 1;
-  const swing = Math.sin(run) * 0.6;
+  const swing = Math.sin(run) * 0.55;
   const bob = Math.abs(Math.sin(run)) * 3;
 
-  ctx.beginPath();
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
-  ctx.ellipse(x, y + 4, 22 * s, 7 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
+  shadow(x, y, 25 * s, 7.5 * s);
 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(face * s, s);
   ctx.translate(0, -bob);
 
-  // ноги
+  // ноги с просветом
   ctx.save();
-  ctx.translate(-9, -38);
+  ctx.translate(-16, -40);
   ctx.rotate(swing);
-  rr(0, -2, 13, 42, 6);
-  shape(PAL.copBlueDark);
-  rr(-2, 32, 17, 10, 4);
-  shape(PAL.copCapVisor);
+  rr(0, -2, 13, 42, 6); flat(PAL.copBlueDark);
+  rr(-1, 33, 17, 11, 5); flat(PAL.copCapVisor);
   ctx.restore();
 
   ctx.save();
-  ctx.translate(9, -38);
+  ctx.translate(16, -40);
   ctx.rotate(-swing);
-  rr(-13, -2, 13, 42, 6);
-  shape(PAL.copBlueDark);
-  rr(-17, 32, 17, 10, 4);
-  shape(PAL.copCapVisor);
+  rr(-13, -2, 13, 42, 6); flat(PAL.copBlueDark);
+  rr(-16, 33, 17, 11, 5); flat(PAL.copCapVisor);
   ctx.restore();
 
-  // корпус, погоны, пояс
-  rr(-21, -88, 42, 52, 13);
-  shape(PAL.copBlue);
-  // ремень
-  rr(-21, -44, 42, 8, 3);
-  shape(PAL.outline, 0);
-  ctx.fillStyle = PAL.copBadge;
-  ctx.fillRect(-5, -44, 10, 8);
-  // пуговицы
-  ctx.fillStyle = PAL.copBadge;
-  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(0, -80 + i * 11, 2.2, 0, 6.28); ctx.fill(); }
+  // китель
+  rr(-26, -92, 52, 54, 15); flat(PAL.copBlue);
+  // белый воротничок
+  ctx.beginPath();
+  ctx.moveTo(-9, -94); ctx.lineTo(-1, -94); ctx.lineTo(-5, -84); ctx.closePath(); flat(PAL.copCollar);
+  ctx.beginPath();
+  ctx.moveTo(9, -94); ctx.lineTo(1, -94); ctx.lineTo(5, -84); ctx.closePath(); flat(PAL.copCollar);
+  // галстук
+  ctx.beginPath();
+  ctx.moveTo(-4, -90); ctx.lineTo(4, -90); ctx.lineTo(7, -70); ctx.lineTo(0, -60); ctx.lineTo(-7, -70);
+  ctx.closePath(); flat(PAL.copTie);
+  // именная плашка
+  rr(10, -82, 12, 4.5, 2); flat(PAL.copBadge);
+  // ремень, пряжка, кобура
+  rr(-26, -46, 52, 9, 3); flat(PAL.copTie);
+  rr(-6, -47, 12, 11, 2); flat(PAL.copBadge);
+  rr(19, -40, 9, 15, 3); flat(PAL.copTie);
 
-  // руки (взмахивают, когда убегают)
+  // руки: короткий рукав + предплечье + кисть
   ctx.save();
-  ctx.translate(-19, -80);
-  ctx.rotate(-swing);
-  rr(-10, 0, 12, 32, 6);
-  shape(PAL.copBlue);
-  ellipse(-4, 34, 6.5, 6.5); shape(PAL.copSkin, 1.6);
+  ctx.translate(-27, -84);
+  ctx.rotate(-swing * 0.5 - 0.06);
+  rr(-8, 0, 14, 15, 7); flat(PAL.copBlue);           // короткий рукав
+  rr(-6, 12, 11, 18, 5); flat(PAL.copSkin);         // предплечье
+  ellipse(-0.5, 32, 6, 6); flat(PAL.copSkin);        // кисть
   ctx.restore();
 
   ctx.save();
-  ctx.translate(19, -80);
-  ctx.rotate(swing);
-  rr(-2, 0, 12, 32, 6);
-  shape(PAL.copBlue);
-  ellipse(4, 34, 6.5, 6.5); shape(PAL.copSkin, 1.6);
+  ctx.translate(27, -84);
+  ctx.rotate(swing * 0.5 + 0.06);
+  rr(-6, 0, 14, 15, 7); flat(PAL.copBlue);
+  rr(-5, 12, 11, 18, 5); flat(PAL.copSkin);
+  ellipse(0.5, 32, 6, 6); flat(PAL.copSkin);
   ctx.restore();
 
   // голова
-  ellipse(0, -112, 20, 19); shape(PAL.copSkin, 2);
+  ellipse(0, -116, 24, 22); flat(PAL.copSkin);
+  ellipse(-22, -108, 4, 6.5); flat(PAL.hair);
+  ellipse(22, -108, 4, 6.5); flat(PAL.hair);
 
-  // фуражка: тулья + козырёк + кокарда
-  ctx.beginPath();
-  ctx.moveTo(-22, -122);
-  ctx.quadraticCurveTo(-22, -140, 0, -140);
-  ctx.quadraticCurveTo(22, -140, 22, -122);
-  ctx.closePath();
-  shape(PAL.copCap, 2);
-  rr(-25, -124, 50, 7, 3);
-  shape(PAL.copCapVisor, 1.6);
-  ellipse(0, -128, 5, 5); shape(PAL.copBadge, 1.4);
+  // глаза
+  ellipse(-9, -112, 8.2, 9); flat('#ffffff');
+  ellipse(9, -112, 8.2, 9); flat('#ffffff');
+  ctx.beginPath(); ctx.fillStyle = '#14100e';
+  ctx.arc(-8, -111, 2.4, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.arc(10, -111, 2.4, 0, 6.28); ctx.fill();
 
-  // глаза, брови (недовольные), усы
-  ellipse(-7, -113, 3.6, 4); shape('#ffffff', 1.4);
-  ellipse(7, -113, 3.6, 4); shape('#ffffff', 1.4);
-  ctx.fillStyle = '#1a1210';
-  ctx.beginPath(); ctx.arc(-7, -112, 1.8, 0, 6.28); ctx.fill();
-  ctx.beginPath(); ctx.arc(7, -112, 1.8, 0, 6.28); ctx.fill();
-
-  ctx.strokeStyle = PAL.outline;
-  ctx.lineWidth = 2.2;
-  ctx.beginPath();
-  ctx.moveTo(-13, -120); ctx.lineTo(-3, -117);
-  ctx.moveTo(13, -120); ctx.lineTo(3, -117);
-  ctx.stroke();
+  // брови
+  ctx.save(); ctx.translate(-10, -123); ctx.rotate(0.22); rr(-8, -2.5, 16, 5, 2.5); flat(PAL.hair); ctx.restore();
+  ctx.save(); ctx.translate(10, -123); ctx.rotate(-0.22); rr(-8, -2.5, 16, 5, 2.5); flat(PAL.hair); ctx.restore();
 
   // усы
-  ctx.strokeStyle = '#3a2c26';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(-8, -104);
-  ctx.quadraticCurveTo(-3, -108, 0, -105);
-  ctx.quadraticCurveTo(3, -108, 8, -104);
-  ctx.stroke();
+  if (look === 1) {
+    ctx.beginPath();
+    ctx.moveTo(-17, -100); ctx.quadraticCurveTo(-8, -109, 0, -104);
+    ctx.quadraticCurveTo(8, -109, 17, -100);
+    ctx.quadraticCurveTo(8, -96, 0, -99);
+    ctx.quadraticCurveTo(-8, -96, -17, -100);
+    ctx.closePath(); flat('#2c2420');
+  } else if (look === 2) {
+    ctx.beginPath();
+    ctx.moveTo(-16, -101); ctx.quadraticCurveTo(-8, -108, 0, -104);
+    ctx.quadraticCurveTo(8, -108, 16, -101);
+    ctx.quadraticCurveTo(8, -97, 0, -100);
+    ctx.quadraticCurveTo(-8, -97, -16, -101);
+    ctx.closePath(); flat('#9aa0a8');
+  }
 
-  // рот — перекошенный от испуга
-  ctx.strokeStyle = PAL.outline;
-  ctx.lineWidth = 1.6;
+  // рот
+  ellipse(0, -95, 5, 3.6); flat('#1a1412');
+
+  // фуражка
   ctx.beginPath();
-  ctx.ellipse(0, -99, 5, 3, 0, 0, 6.28);
-  ctx.stroke();
+  ctx.moveTo(-26, -130); ctx.lineTo(-21, -156); ctx.lineTo(21, -156); ctx.lineTo(26, -130);
+  ctx.closePath(); flat(PAL.copCap);
+  ellipse(0, -129, 27, 7); flat(PAL.copCapVisor);
+  ellipse(0, -143, 7.5, 6.5); flat(PAL.copBadge);
+  ellipse(0, -143, 2.8, 2.8); flat(PAL.copCapVisor);
 
   ctx.restore();
 }
@@ -401,12 +421,13 @@ function drawBackground() {
   // небо
   ctx.fillStyle = PAL.sky;
   ctx.fillRect(0, 0, w, h);
-  // облака (лёгкий параллакс)
+
+  // облака
   const cx = (cam * 0.25) % 480;
   ctx.fillStyle = PAL.cloud;
   for (let i = -1; i < 4; i++) {
-    const bx = i * 480 - cx + 80;
-    const by = h * 0.12 + (i % 2) * 40;
+    const bx = i * 480 - cx + 60;
+    const by = h * 0.12 + (i % 2) * 44;
     ctx.beginPath();
     ctx.arc(bx, by, 26, 0, 6.28);
     ctx.arc(bx + 28, by - 10, 30, 0, 6.28);
@@ -424,7 +445,7 @@ function drawBackground() {
   ctx.lineTo(w, h * 0.56); ctx.lineTo(0, h * 0.56); ctx.closePath();
   ctx.fill();
 
-  // дома вдоль улицы
+  // дома вдоль улицы — плоские, без контуров
   const camP = cam * 0.7;
   const spacing = 320;
   const start = Math.floor(camP / spacing) - 1;
@@ -434,10 +455,7 @@ function drawBackground() {
     const hw = 150;
     const baseY = h * 0.50;
     ctx.fillStyle = PAL.house;
-    ctx.strokeStyle = PAL.outline;
-    ctx.lineWidth = 2;
     ctx.fillRect(hx, baseY - hh, hw, hh);
-    ctx.strokeRect(hx, baseY - hh, hw, hh);
     // крыша
     ctx.fillStyle = PAL.roof;
     ctx.beginPath();
@@ -445,34 +463,36 @@ function drawBackground() {
     ctx.lineTo(hx + hw / 2, baseY - hh - 46);
     ctx.lineTo(hx + hw + 8, baseY - hh);
     ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // окна
+    ctx.fill();
+    // окна с переплётом
     ctx.fillStyle = PAL.window;
     for (let wx = 0; wx < 2; wx++) {
       for (let wy = 0; wy < 2; wy++) {
-        ctx.fillRect(hx + 24 + wx * 62, baseY - hh + 22 + wy * 48, 42, 34);
-        ctx.strokeRect(hx + 24 + wx * 62, baseY - hh + 22 + wy * 48, 42, 34);
+        const ox = hx + 24 + wx * 62, oy = baseY - hh + 22 + wy * 48;
+        ctx.fillRect(ox, oy, 42, 34);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(ox + 19, oy, 4, 34);
+        ctx.fillRect(ox, oy + 15, 42, 4);
+        ctx.fillStyle = PAL.window;
       }
     }
+    // кустик у дома
+    ctx.fillStyle = PAL.hill;
+    ctx.beginPath();
+    ctx.arc(hx + 12, baseY - 10, 14, 0, 6.28);
+    ctx.arc(hx + 26, baseY - 16, 16, 0, 6.28);
+    ctx.fill();
   }
 
   // тротуар
   ctx.fillStyle = PAL.sidewalk;
   ctx.fillRect(0, h * 0.50, w, h * 0.06);
-  ctx.strokeStyle = PAL.outline;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(0, h * 0.50); ctx.lineTo(w, h * 0.50);
-  ctx.stroke();
 
   // дорога
   ctx.fillStyle = PAL.road;
   ctx.fillRect(0, h * 0.56, w, h * 0.44);
-  ctx.beginPath();
-  ctx.moveTo(0, h * 0.56); ctx.lineTo(w, h * 0.56);
-  ctx.stroke();
 
-  // разметка: пунктир между полосами
+  // разметка между полосами
   ctx.strokeStyle = 'rgba(232, 236, 240, 0.75)';
   ctx.lineWidth = 3;
   ctx.setLineDash([28, 26]);
@@ -497,12 +517,13 @@ function drawWorld() {
   const actors = [];
   for (const c of sim.cops) {
     actors.push({ lane: c.lane, draw: function () {
-      drawCop(toScreen(c.x), state.laneY[Math.round(c.lane)], c.dir < 0 ? -1 : 1, c.phase, 0.92);
+      drawCop(toScreen(c.x), state.laneY[Math.round(c.lane)], c.dir < 0 ? -1 : 1, c.phase, 0.9, c.look || 0);
     } });
   }
   actors.push({ lane: sim.player.lane, draw: function () {
     const p = sim.player;
-    drawBazhen(toScreen(p.x), state.laneY[Math.round(p.lane)], p.face, p.runPhase, 1);
+    const idle = !state.joy.active || Math.hypot(state.joy.x, state.joy.y) < 0.08;
+    drawBazhen(toScreen(p.x), state.laneY[Math.round(p.lane)], p.face, p.runPhase, 1, idle);
   } });
   actors.sort(function (a, b) { return a.lane - b.lane; });
   for (const a of actors) a.draw();
@@ -565,8 +586,8 @@ function drawHud() {
   ctx.strokeText(String(sim.score), w - 16, top);
   ctx.fillText(String(sim.score), w - 16, top);
 
-  ctx.font = '600 12px -apple-system, system-ui, sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.font = '600 13px -apple-system, system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
   ctx.strokeText('задержано · рекорд ' + state.best, w - 16, top + 32);
   ctx.fillText('задержано · рекорд ' + state.best, w - 16, top + 32);
 

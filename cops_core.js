@@ -59,6 +59,7 @@
       speed: speed,
       pause: s.rng() < 0.15 ? 0.3 + s.rng() * 0.4 : 0,
       laneCd: 0.5 + s.rng(),
+      look: Math.floor(s.rng() * 3),   // 0 — без усов, 1 — тёмные, 2 — седые
       caught: false,
       phase: s.rng() * 6.28,
     });
